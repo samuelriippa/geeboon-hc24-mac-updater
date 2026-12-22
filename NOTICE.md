@@ -2,10 +2,10 @@
 
 ## Geeboon's firmware
 
-The files in `firmware/` are Geeboon's original firmware 1.31 for the HC24 and TC22 and Geeboon's change list for it. They are included unmodified, so that owners of these stations can install the firmware from a Mac. Geeboon publishes the same firmware for its customers on its own download pages.
+The files in `firmware/` are Geeboon's original firmware 1.31 for the HC24 and TC22 and 1.32 for the TA305 and HA310, with Geeboon's change lists. They are included unmodified, so that owners of these stations can find and install the firmware easily. Geeboon publishes the same firmware for its customers on its own download pages.
 
 - The copyright of these files belongs to Geeboon. The MIT license of this repository does not cover them.
-- `firmware/SHA256SUMS` lists their SHA-256 sums. The firmware's sum is the same as the checked 1.31 in dfrysinger's tool.
+- `firmware/SHA256SUMS` lists their SHA-256 sums. The sum of the HC24/TC22 firmware is the same as the checked 1.31 in dfrysinger's tool.
 - If Geeboon asks for the files to be removed, they will be removed.
 
 ## The beta build
@@ -22,4 +22,4 @@ The installer uses dfrysinger's [unofficial-tc22-firmware-tool](https://github.c
 
 ## Names
 
-Geeboon, HC24 and TC22 are used only to say which devices this script is for. This project is not affiliated with Geeboon.
+Geeboon, HC24, TC22, TA305 and HA310 are used only to say which devices the files are for. This project is not affiliated with Geeboon.

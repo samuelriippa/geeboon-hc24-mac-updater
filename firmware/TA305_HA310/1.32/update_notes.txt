@@ -1,0 +1,13 @@
+更行说明 HA310TA305_1.31MAINLANG.bin
+1.温度控制做了补偿波计算，温度稳定不易振荡、反应灵敏
+2.多国语言支持
+3.功率可调
+4.风扇优化
+3.防烫保护
+
+Further explanation: HA310TA305_1.31MAINLANG.bin
+1. Compensation wave calculation has been performed for temperature control, which ensures stable temperature without easy oscillation and sensitive response
+2. Multi language support
+3. Adjustable power
+4. Fan optimization
+3. Anti scald protection

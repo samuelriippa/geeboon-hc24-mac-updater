@@ -24,9 +24,10 @@ On a Mac with a USB-A port, the USB-A → USB-C cable alone is enough.
 | File | What it is |
 |---|---|
 | `install_firmware.command` | The installer script. Double-click it in Finder. |
-| `firmware/1.31/HC24_TC22_1.31RELEASE_MAINLANG.bin` | Geeboon's original firmware 1.31, unmodified. |
-| `firmware/1.31/HC24_TC22_1.31.txt` | Geeboon's change list for 1.31. |
-| `firmware/SHA256SUMS` | SHA-256 sums of the two files above. |
+| `firmware/HC24_TC22/1.31/HC24_TC22_1.31RELEASE_MAINLANG.bin` | Geeboon's original firmware 1.31 for the HC24 and TC22, unmodified. |
+| `firmware/HC24_TC22/1.31/HC24_TC22_1.31.txt` | Geeboon's change list for 1.31. |
+| `firmware/TA305_HA310/1.32/` | Geeboon's original firmware 1.32 for the **TA305 and HA310**, unmodified, with its change list. **The script does not install it**; see "Firmware for the TA305 and HA310" below. |
+| `firmware/SHA256SUMS` | SHA-256 sums of the firmware files and change lists. |
 | `beta/fanmenu_v2/` | **BETA**: a modified 1.31 with C470 fan delay settings in the menu, its source and its guide. Not from Geeboon. |
 | `flash_build.py` | Helper that sends the beta build (the writing tool accepts only original files). |
 
@@ -37,6 +38,18 @@ The script installs only Geeboon's original **1.31** or **1.28**, or the beta bu
 | 1.31 | `e60e63c8ac591063883c2eb3dd6ec8de7eee5936072f7dcebc7914a31b1bf18f` |
 | 1.28 | `d32587afc1933f8d40611ce8b76ea0dbeda20cd246104a4bfae17553427e6b15` (not included; if you have a copy, for example from Geeboon's website, drag it into the window) |
 | fanmenu v2 (BETA) | `8aee43cd18833d0b8934fb20a1df42b5cf9ad3897ec1e52af91b61f9770266ae` |
+
+## Firmware for the TA305 and HA310
+
+The repository also has the newest firmware for Geeboon's other two soldering stations, so that all of Geeboon's newest station firmware is in one place:
+
+| Station | Version | File | SHA-256 |
+|---|---|---|---|
+| TA305, HA310 | 1.32 | `firmware/TA305_HA310/1.32/HA310_TA305_1.32MAINLANG.bin` | `f7bf4fd95d40472afd14b41dd0617d14e66d4719ff2161d2cdf7393a02f7ad76` |
+
+- Downloaded on 2026-12-23 from Geeboon's TA305 and HA310 pages (the link "HA310_TA305 1.32 20261115.bin", package `HA310_TA305_1.32.zip`, SHA-256 `7ed0cd8abeaee121aad4ca07ca4164065958a8543b9d16b8f604c233ec541e5b`). The package is byte for byte the same as the one in the community archive https://github.com/pwunkz14/Geeboon-HC24-TC22-TA305-HA310-firmware.
+- The change list in the package is named `更新HA310_TA305_1.31MAINLANG.txt` and speaks of 1.31, although the firmware file is named 1.32. It is here as `update_notes.txt`, unmodified.
+- **This script does not install it**, and it refuses the file. The TA305 and HA310 have not been tested with the writing tool. Geeboon's own way is to copy the `.bin` file to the station's update disk on a Windows PC.
 
 ## Beta: C470 fan settings (fanmenu v2)
 
@@ -108,7 +121,7 @@ The writing is done by dfrysinger's [unofficial-tc22-firmware-tool](https://gith
 ## Good to know
 
 - This script does not change the station's boot program (bootloader). The firmware file does not contain it.
-- **Where to get firmware from Geeboon:** open Geeboon's website https://geeboon.com/en/, choose your station under **Products**, and look for the firmware on the station's own page. Direct links: HC24 https://geeboon.com/en/sys-pd/66.html, TC22 https://geeboon.com/en/sys-pd/63.html.
+- **Where to get firmware from Geeboon:** open Geeboon's website https://geeboon.com/en/, choose your station under **Products**, and look for the firmware on the station's own page. Direct links: HC24 https://geeboon.com/en/sys-pd/66.html, TC22 https://geeboon.com/en/sys-pd/63.html, TA305 https://geeboon.com/en/sys-pd/53.html, HA310 https://geeboon.com/en/sys-pd/31.html.
   - **The link named "TC22_HC24_1.32 20261110.bin" gives version 1.31.** Checked on 2026-12-22: it downloads `HC24_TC22_1.31.zip`, which is byte for byte the same package as the 1.31 in this repository. So 1.31 is the newest firmware available, and there is no 1.32 to download.
   - The script accepts only the versions whose SHA-256 it knows (1.31 and 1.28, see the table above). A newer version from Geeboon is refused until the script is updated.
 

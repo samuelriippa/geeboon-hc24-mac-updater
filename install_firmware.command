@@ -19,7 +19,7 @@
 #
 # Usage from a terminal (optional):
 #   ./install_firmware.command [firmware.bin]
-# Without a file it offers a list: the original 1.31 from firmware/1.31/, a
+# Without a file it offers a list: the original 1.31 from firmware/HC24_TC22/1.31/, a
 # file you drag into the window, or the beta build.
 #
 # See README.md.
@@ -27,12 +27,13 @@
 set -u
 
 HERE=${0:A:h}                 # folder of this script
-DEFAULT_FW=$HERE/firmware/1.31/HC24_TC22_1.31RELEASE_MAINLANG.bin
+DEFAULT_FW=$HERE/firmware/HC24_TC22/1.31/HC24_TC22_1.31RELEASE_MAINLANG.bin
 BETA_FW=$HERE/beta/fanmenu_v2/HC24_1.31_fanmenu_v2.bin
 
 SHA_131=e60e63c8ac591063883c2eb3dd6ec8de7eee5936072f7dcebc7914a31b1bf18f
 SHA_128=d32587afc1933f8d40611ce8b76ea0dbeda20cd246104a4bfae17553427e6b15
 SHA_FANMENU2=8aee43cd18833d0b8934fb20a1df42b5cf9ad3897ec1e52af91b61f9770266ae   # BETA
+SHA_TA305_132=f7bf4fd95d40472afd14b41dd0617d14e66d4719ff2161d2cdf7393a02f7ad76  # not installed by this script
 
 # dfrysinger's tool: the version that was read through and used on an HC24 (2026-12-22)
 TOOL_DIR=${HC24_TOOL_DIR:-$HERE/writing-tool}
@@ -125,6 +126,7 @@ case $(sha256 "$FW") in
   $SHA_131) FW_VERSION=1.31 ;;
   $SHA_128) FW_VERSION=1.28 ;;
   $SHA_FANMENU2) FW_VERSION=1.31; FW_BUILD="HC24_1.31_fanmenu_v2 (BETA)" ;;
+  $SHA_TA305_132) stop "This is Geeboon's firmware 1.32 for the TA305 and HA310. This script installs only HC24 and TC22 firmware; the TA305 and HA310 have not been tested with it." ;;
   *) stop "This is not Geeboon's original 1.31 or 1.28 file, nor the beta build of this repository (SHA-256 does not match): $FW" ;;
 esac
 info "File: ${FW:t}"
