@@ -133,7 +133,7 @@ if [[ -n $FW_BUILD ]]; then
   info ""
   info "WARNING: this is a BETA. It is a modification of Geeboon's firmware 1.31,"
   info "not made or supported by Geeboon. Testing has only just started:"
-  info "  - this version has been tested only on a computer, not yet on a station;"
+  info "  - it has been installed on one station, and its tests there have only just started;"
   info "  - the temperatures of the power supply heatsinks have not been measured yet."
   info "It lets the fan start later with the C470 handle (5-15 s, at the latest after"
   info "about 45 s of high power). The fan's temperature rules are not changed."

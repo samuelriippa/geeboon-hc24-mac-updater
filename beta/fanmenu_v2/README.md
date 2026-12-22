@@ -3,10 +3,10 @@
 > **⚠️ BETA. Testing has only just started.**
 >
 > - This is an **unofficial modification** of Geeboon's firmware 1.31. It is not made, checked or supported by Geeboon.
-> - **This version has been tested only on a computer**, in a simulator of the new code. It has not yet been run on a station.
-> - An earlier version with a fixed 7-second delay runs on the author's HC24 and works.
+> - **This version has been installed on the author's HC24 (2026-12-23), but the tests on the station have only just started.** Before that, its new code was tested on a computer, in a simulator.
+> - An earlier version with a fixed 7-second delay ran on the author's HC24 and worked. The beta was installed over it.
 > - **The temperatures of the power supply heatsinks have not been measured yet** with either version. The fan is the only cooling for the power supplies and the power transistor, and this build lets the fan start later than the original.
-> - Going back from this version to the original has not been tried yet. It should work in the same way as any update (see "Going back").
+> - Going back from this version to the original has not been tried yet. Installing over a modified version worked, so it should work in the same way (see "Going back").
 >
 > Use it at your own risk, and only if you can watch the station while you use it. If anything seems wrong, go back to Geeboon's original 1.31.
 

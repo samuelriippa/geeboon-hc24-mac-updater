@@ -40,7 +40,7 @@ The script installs only Geeboon's original **1.31** or **1.28**, or the beta bu
 
 ## Beta: C470 fan settings (fanmenu v2)
 
-> **⚠️ BETA. Testing has only just started.** This is an unofficial modification of Geeboon's firmware 1.31. So far it has been tested only on a computer, not yet on a station, and the temperatures of the power supply heatsinks have not been measured. Use it at your own risk.
+> **⚠️ BETA. Testing has only just started.** This is an unofficial modification of Geeboon's firmware 1.31. It has been installed on the author's HC24, but the tests on the station have only just started, and the temperatures of the power supply heatsinks have not been measured. Use it at your own risk.
 
 With the C470 handle, the original firmware starts the fan at full speed on every heat-up, because heating the tip takes a lot of power for a few seconds. The beta adds two rows to the Tools menu, **C470 Fan Delay** (5–15 s) and **C470 Fan Min Temp** (150–250 °C), so that the fan starts only when high power lasts longer. For safety the fan still starts at the latest after about 45 s of high power, and its temperature rules are not changed.
 
@@ -103,7 +103,7 @@ The writing is done by dfrysinger's [unofficial-tc22-firmware-tool](https://gith
 - 2026-12-22, HC24 with BootVER 1.02 and HardVER 3.05: 1.27 → 1.31 installed on a Mac with the writing tool's commands typed by hand ("UPDATA SUCCESS", then AppVER 1.31).
 - The script itself has been tested without a station: the firmware choice, the file checks, the check of the writing tool, and waiting for the station. Its first run with a connected station is still to be done.
 - Not tested on a TC22.
-- The beta build has not been run on a station yet (see its guide).
+- The beta build was installed on the author's HC24 on 2026-12-23. Its tests on the station have only just started (see its guide).
 
 ## Good to know
 
