@@ -35,10 +35,21 @@ The script installs only Geeboon's original **1.31** or **1.28**. It checks the 
 
 ## What you need
 
-- A Mac with Python 3.9 or newer. Apple's Python from the Command Line Tools works (`xcode-select --install`), and so does Homebrew's.
+- A Mac with Python 3.9 or newer. Apple's Python from the Command Line Tools is enough, and Homebrew's works too. If the script says that Python was not found, see "Installing Python" below.
 - The cable and adapter described above. **Not a USB-C–to–USB-C cable.**
 - An internet connection the first time, to download the writing tool (see below).
 - Your Mac password (administrator rights). Reading and writing the station's disk directly needs them.
+
+## Installing Python (only if needed)
+
+You do not need to update Python: the version that comes with Apple's Command Line Tools (3.9) is enough. Many Macs already have it. If the script stops with "Python 3.9 or newer was not found":
+
+1. Open **Terminal**: press Cmd + Space, type `Terminal` and press Enter.
+2. Type `xcode-select --install` and press Enter.
+3. A window opens. Click **Install** and accept the license. The download takes a few minutes.
+4. When it is done, close Terminal and double-click `install_firmware.command` again.
+
+If Terminal says the tools are already installed, Python is there. Then check the version with `python3 --version`; it must be 3.9 or newer.
 
 ## Steps
 
