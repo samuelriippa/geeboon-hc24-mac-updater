@@ -1,0 +1,90 @@
+# HC24 / TC22 firmware installer for macOS
+
+An unofficial script that installs firmware on a **Geeboon HC24** soldering station from a Mac. It should also work on the **TC22**, which uses the same firmware file. You do not need to type commands: the window tells you what to do.
+
+This project is not made by Geeboon and is not supported by them. Use it at your own risk.
+
+**Why a script?** The station accepts a firmware file only when the computer writes its update disk in a certain order. A normal copy in Finder or with `cp` finishes, but the station does not start the update.
+
+## Important: the cable
+
+**A USB-C–to–USB-C cable does not work.** The update failed with it on the author's HC24.
+
+On a Mac that has only USB-C ports, you need both of these:
+
+1. a **USB-C → USB-A adapter** (plugged into the Mac);
+2. a **USB-A → USB-C cable** that also carries data, not a charge-only cable (from the adapter to the station).
+
+On a Mac with a USB-A port, the USB-A → USB-C cable alone is enough.
+
+## What is included
+
+| File | What it is |
+|---|---|
+| `install_firmware.command` | The installer script. Double-click it in Finder. |
+| `firmware/1.31/HC24_TC22_1.31RELEASE_MAINLANG.bin` | Geeboon's original firmware 1.31, unmodified. |
+| `firmware/1.31/HC24_TC22_1.31.txt` | Geeboon's change list for 1.31. |
+| `firmware/SHA256SUMS` | SHA-256 sums of the two files above. |
+
+The script installs only Geeboon's original **1.31** or **1.28**. It checks the file's SHA-256 first and refuses any other file.
+
+| Version | SHA-256 |
+|---|---|
+| 1.31 | `e60e63c8ac591063883c2eb3dd6ec8de7eee5936072f7dcebc7914a31b1bf18f` |
+| 1.28 | `d32587afc1933f8d40611ce8b76ea0dbeda20cd246104a4bfae17553427e6b15` (not included; you can drag your own copy into the window) |
+
+## What you need
+
+- A Mac with Python 3.9 or newer. Apple's Python from the Command Line Tools works (`xcode-select --install`), and so does Homebrew's.
+- The cable and adapter described above. **Not a USB-C–to–USB-C cable.**
+- An internet connection the first time, to download the writing tool (see below).
+- Your Mac password (administrator rights). Reading and writing the station's disk directly needs them.
+
+## Steps
+
+1. Download this repository (**Code → Download ZIP**, then open the ZIP) or clone it with git.
+2. Double-click `install_firmware.command` in Finder. The first time, macOS may refuse to open it. Then right-click the file, choose **Open**, and confirm.
+3. Press Enter to choose Geeboon's original 1.31.
+4. If the writing tool is missing, the script asks whether it may download it. Answer `y`.
+5. When the window asks:
+   - switch the station's mains switch **off**;
+   - connect the cable;
+   - wait until the station's display says **"USB ON"**.
+
+   Do not open the `GEEBOON-MSD` disk in Finder.
+6. The window asks for your **Mac password**, the one you use to log in. Nothing is shown while you type it. The script then reads the station's update disk and checks it, without writing.
+7. Type `yes` and press Enter. The firmware is sent.
+8. Watch the station's display. When it says **"UPDATA SUCCESS! PLEASE UNPLUG USB"**:
+   - unplug the cable;
+   - switch the mains on;
+   - check the version on the **About** page (AppVER).
+
+**Your settings may be reset to their defaults.** On the author's HC24 they were reset when going from 1.27 to 1.31. Write down your tip settings before updating.
+
+## If something goes wrong
+
+- With the mains switch off, the station's update mode runs on USB power alone, without the installed firmware. So you can unplug, plug in again, and run the script again.
+- If the display shows a counter that stops partway, leave the cable connected for a minute before unplugging.
+- The script stops with a message at every check that fails. Nothing is written before you type `yes`.
+
+## The writing tool
+
+The writing is done by dfrysinger's [unofficial-tc22-firmware-tool](https://github.com/dfrysinger/unofficial-tc22-firmware-tool), which writes the disk directly in the order that Windows uses. All credit for working out the write order goes to its author. It is not part of this repository, and its repository has no license, so it is not included here.
+
+- The script uses one fixed version of it, commit `2197c0a`, whose code was read through before use. The script checks the SHA-256 of the four files it runs, and stops if they differ.
+- If the tool is not in the folder `writing-tool` next to the script, the script offers to download that version from GitHub. It downloads nothing without your answer.
+
+## Tested
+
+- 2026-12-22, HC24 with BootVER 1.02 and HardVER 3.05: 1.27 → 1.31 installed on a Mac with the writing tool's commands typed by hand ("UPDATA SUCCESS", then AppVER 1.31).
+- The script itself has been tested without a station: the firmware choice, the file checks, the check of the writing tool, and waiting for the station. Its first run with a connected station is still to be done.
+- Not tested on a TC22.
+
+## Good to know
+
+- This script does not change the station's boot program (bootloader). The firmware file does not contain it.
+- Geeboon's download pages: HC24 https://geeboon.com/en/sys-pd/66.html, TC22 https://geeboon.com/en/sys-pd/63.html.
+
+## License
+
+The script and the documents are under the MIT license (`LICENSE`). The firmware files are Geeboon's and are not covered by it; see `NOTICE.md`.
