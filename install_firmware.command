@@ -1,6 +1,7 @@
 #!/bin/zsh
 # Install Geeboon's original firmware (or the beta build in beta/) on an HC24
-# or TC22 soldering station from a Mac.
+# or TC22 soldering station from a Mac. EXPERIMENTAL, not yet tried: Geeboon's
+# original 1.32 on a TA305 or HA310.
 #
 # Double-click this file in Finder. (The first time, macOS may refuse:
 # then right-click it, choose Open, and confirm.)
@@ -8,7 +9,8 @@
 # What it does, step by step:
 #   1. Lets you pick the firmware and checks its SHA-256. Accepted: Geeboon's
 #      original 1.31 (included in this repository) and 1.28, and the BETA build
-#      beta/fanmenu_v2 (asks you to type "beta" first).
+#      beta/fanmenu_v2 (asks you to type "beta" first). EXPERIMENTAL: Geeboon's
+#      original 1.32 for the TA305 and HA310 (asks you to type the model first).
 #   2. Finds dfrysinger's unofficial-tc22-firmware-tool, which does the actual
 #      writing. If it is missing, it offers to download one fixed version of it
 #      from GitHub, and checks the files it runs by their SHA-256.
@@ -20,7 +22,7 @@
 # Usage from a terminal (optional):
 #   ./install_firmware.command [firmware.bin]
 # Without a file it offers a list: the original 1.31 from firmware/HC24_TC22/1.31/, a
-# file you drag into the window, or the beta build.
+# file you drag into the window, the beta build, or the TA305/HA310 1.32.
 #
 # See README.md.
 
@@ -29,11 +31,13 @@ set -u
 HERE=${0:A:h}                 # folder of this script
 DEFAULT_FW=$HERE/firmware/HC24_TC22/1.31/HC24_TC22_1.31RELEASE_MAINLANG.bin
 BETA_FW=$HERE/beta/fanmenu_v2/HC24_1.31_fanmenu_v2.bin
+TA305_FW=$HERE/firmware/TA305_HA310/1.32/HA310_TA305_1.32MAINLANG.bin
+ISSUES_URL=https://github.com/samuelriippa/hc24-mac-updater/issues
 
 SHA_131=e60e63c8ac591063883c2eb3dd6ec8de7eee5936072f7dcebc7914a31b1bf18f
 SHA_128=d32587afc1933f8d40611ce8b76ea0dbeda20cd246104a4bfae17553427e6b15
 SHA_FANMENU2=8aee43cd18833d0b8934fb20a1df42b5cf9ad3897ec1e52af91b61f9770266ae   # BETA
-SHA_TA305_132=f7bf4fd95d40472afd14b41dd0617d14e66d4719ff2161d2cdf7393a02f7ad76  # not installed by this script
+SHA_TA305_132=f7bf4fd95d40472afd14b41dd0617d14e66d4719ff2161d2cdf7393a02f7ad76  # TA305/HA310, EXPERIMENTAL
 
 # dfrysinger's tool: the version that was read through and used on an HC24 (2026-12-22)
 TOOL_DIR=${HC24_TOOL_DIR:-$HERE/writing-tool}
@@ -106,14 +110,16 @@ if (( $# >= 1 )); then
   FW=$1
 elif [[ -f $DEFAULT_FW ]]; then
   info "Which firmware do you want to install?"
-  info "  1 = Geeboon's original 1.31 (included)"
+  info "  1 = HC24 or TC22: Geeboon's original 1.31 (included)"
   info "  2 = another file (you drag it into this window)"
-  [[ -f $BETA_FW ]] && info "  3 = BETA: C470 fan delay settings in the menu (testing has only just started)"
+  [[ -f $BETA_FW ]] && info "  3 = HC24 or TC22: BETA with C470 fan delay settings in the menu (testing has only just started)"
+  [[ -f $TA305_FW ]] && info "  4 = TA305 or HA310: Geeboon's original 1.32 (included; EXPERIMENTAL, not yet tried)"
   read -r "answer?Type a number and press Enter [1]: "
   case ${answer:-1} in
     1) FW=$DEFAULT_FW ;;
     2) drag_file ;;
     3) [[ -f $BETA_FW ]] || stop "The beta file is missing: $BETA_FW"; FW=$BETA_FW ;;
+    4) [[ -f $TA305_FW ]] || stop "The TA305/HA310 file is missing: $TA305_FW"; FW=$TA305_FW ;;
     *) stop "No such choice: $answer" ;;
   esac
 else
@@ -122,15 +128,31 @@ fi
 [[ -n $FW && -f $FW ]] || stop "Firmware file not found: $FW"
 
 FW_BUILD=""
+TA=""            # set for the TA305/HA310 firmware
 case $(sha256 "$FW") in
   $SHA_131) FW_VERSION=1.31 ;;
   $SHA_128) FW_VERSION=1.28 ;;
   $SHA_FANMENU2) FW_VERSION=1.31; FW_BUILD="HC24_1.31_fanmenu_v2 (BETA)" ;;
-  $SHA_TA305_132) stop "This is Geeboon's firmware 1.32 for the TA305 and HA310. This script installs only HC24 and TC22 firmware; the TA305 and HA310 have not been tested with it." ;;
-  *) stop "This is not Geeboon's original 1.31 or 1.28 file, nor the beta build of this repository (SHA-256 does not match): $FW" ;;
+  $SHA_TA305_132) FW_VERSION=1.32; TA=1 ;;
+  *) stop "This is not Geeboon's original 1.31 or 1.28 file, the TA305/HA310 1.32, nor the beta build of this repository (SHA-256 does not match): $FW" ;;
 esac
 info "File: ${FW:t}"
-if [[ -n $FW_BUILD ]]; then
+if [[ -n $TA ]]; then
+  info "Checked: Geeboon's original firmware 1.32 for the TA305 and HA310 (SHA-256 matches)."
+  info ""
+  info "EXPERIMENTAL: this script has not yet been tried on a TA305 or HA310."
+  info "Their update mode looks the same as the HC24's (the same GEEBOON-MSD disk and the"
+  info "same messages on the display), so it is expected to work, but nobody has tried it yet."
+  info "Before writing, the script checks that the station's update disk is exactly like the"
+  info "HC24's. If anything differs, it stops and writes nothing."
+  info "Install this only on a TA305 or HA310. Use it at your own risk."
+  info "If you try it, please tell how it went: $ISSUES_URL"
+  read -r "answer?Type your station's model (TA305 or HA310) and press Enter: "
+  case ${(U)answer} in
+    TA305|HA310) ;;
+    *) stop "Not continued. Nothing was written." ;;
+  esac
+elif [[ -n $FW_BUILD ]]; then
   info "Checked: the beta build $FW_BUILD (SHA-256 matches)."
   info ""
   info "WARNING: this is a BETA. It is a modification of Geeboon's firmware 1.31,"
@@ -143,7 +165,12 @@ if [[ -n $FW_BUILD ]]; then
   read -r "answer?Type beta and press Enter to continue: "
   [[ $answer == beta ]] || stop "Not continued. Nothing was written."
 else
-  info "Checked: Geeboon's original firmware $FW_VERSION (SHA-256 matches)."
+  info "Checked: Geeboon's original firmware $FW_VERSION for the HC24 and TC22 (SHA-256 matches)."
+fi
+if [[ -n $TA ]]; then
+  PORT="the USB-C port on the BACK of the station"; ON='"USB ON" or "UPDATA"'
+else
+  PORT="the station's USB-C port"; ON='"USB ON"'
 fi
 
 # ---------- 2. Python and the writing tool ----------
@@ -177,16 +204,16 @@ run_tool_root() { ( cd "$TOOL_DIR" && sudo "$PY" -B -E -s tc22_flash.py "$@" ); 
 step "3/5  Connect the station"
 if [[ ! -d $VOLUME ]]; then
   info "  a. Switch the station's mains switch OFF."
-  info "  b. Connect the station's USB-C port to the Mac with a USB-A-to-USB-C cable."
-  info "     (USB-C-to-USB-C cables did not work. On a Mac with only USB-C ports,"
+  info "  b. Connect $PORT to the Mac with a USB-A-to-USB-C cable."
+  info "     (USB-C-to-USB-C cables did not work on the HC24. On a Mac with only USB-C ports,"
   info "     use a USB-C to USB-A adapter.)"
-  info "  c. Wait until the station's display says \"USB ON\"."
+  info "  c. Wait until the station's display says $ON."
   info "  Do not open the GEEBOON-MSD disk in Finder."
   info ""
   print -n -r -- "Waiting for the station"
   waited=0
   while [[ ! -d $VOLUME ]]; do
-    (( waited >= WAIT_SECONDS )) && { print; stop "The station's disk GEEBOON-MSD did not appear. Check the cable and that the display says \"USB ON\"."; }
+    (( waited >= WAIT_SECONDS )) && { print; stop "The station's disk GEEBOON-MSD did not appear. Check the cable and that the display says $ON."; }
     sleep 2; (( waited += 2 )); print -n "."
   done
   print -r -- " found."
@@ -197,7 +224,7 @@ if [[ -n $(find "$VOLUME" -maxdepth 1 \( -iname '*.bin' -o -iname '*.gbn' \) 2>/
   stop "The station's disk already has a firmware file from an earlier try. Unplug the USB cable, plug it in again, and run this again."
 fi
 
-run_tool || stop "The station was not recognized (see the message above). Check that only one station is connected and that its display says \"USB ON\"."
+run_tool || stop "The station was not recognized (see the message above). Check that only one station is connected and that its display says $ON."
 
 # ---------- 4. read check ----------
 
@@ -209,7 +236,13 @@ run_tool_root --read-media || stop "The check failed (see the message above). No
 # ---------- 5. install ----------
 
 step "5/5  Install"
-if [[ -n $FW_BUILD ]]; then
+if [[ -n $TA ]]; then
+  # The TA305/HA310 file: sent through flash_build.py, because dfrysinger's tool
+  # accepts only the HC24/TC22 originals. The same writes, fitted to the file's
+  # size, with the file's own name on the station's disk.
+  send() { sudo "$PY" -I -B "$HERE/flash_build.py" "$TOOL_DIR" "$FW"; }
+  info "Ready to install Geeboon's original firmware 1.32 for the TA305 and HA310 (EXPERIMENTAL)."
+elif [[ -n $FW_BUILD ]]; then
   # The beta build: the same writes as the original 1.31, sent through
   # flash_build.py, because dfrysinger's tool accepts only original files.
   send() { sudo "$PY" -I -B "$HERE/flash_build.py" "$TOOL_DIR" "$FW"; }
@@ -238,6 +271,10 @@ if ! send; then
   info "Look at the station's display. If it shows progress, leave the cable connected for a while."
   info "If it does not finish: unplug the cable, plug it in again (mains switch still off) and run this again."
   info "The station's update mode works on USB power alone, so you can always try again."
+  if [[ -n $TA ]]; then
+    info "If the error came before \"Write 1/...\", nothing was written."
+    info "Please tell what the message was, so that the script can be fixed: $ISSUES_URL"
+  fi
   close_window 1
 fi
 
@@ -246,6 +283,7 @@ info "Done on the Mac side. Now look at the station's display:"
 info "  - \"UPDATA SUCCESS! PLEASE UNPLUG USB\": installed. Unplug the cable, switch the mains on,"
 info "    and check the version on the About page (AppVER $FW_VERSION)."
 [[ -n $FW_BUILD ]] && info "    The beta also shows 1.31; beta/fanmenu_v2/README.md tells how to test it."
+[[ -n $TA ]] && info "    Please tell how it went and which AppVER the About page shows: $ISSUES_URL"
 info "  - A counter that stops partway: leave the cable connected for a minute. If nothing"
 info "    changes, unplug, plug in again (mains switch off) and run this again."
 close_window 0
