@@ -4,6 +4,8 @@ An unofficial script that installs firmware on a **Geeboon HC24** soldering stat
 
 This project is not made by Geeboon and is not supported by them. Use it at your own risk.
 
+It can also install a **beta** build with C470 fan delay settings in the menu. **Testing of the beta has only just started**; see "Beta: C470 fan settings" below.
+
 **Why a script?** The station accepts a firmware file only when the computer writes its update disk in a certain order. A normal copy in Finder or with `cp` finishes, but the station does not start the update.
 
 ## Important: the cable
@@ -25,13 +27,24 @@ On a Mac with a USB-A port, the USB-A → USB-C cable alone is enough.
 | `firmware/1.31/HC24_TC22_1.31RELEASE_MAINLANG.bin` | Geeboon's original firmware 1.31, unmodified. |
 | `firmware/1.31/HC24_TC22_1.31.txt` | Geeboon's change list for 1.31. |
 | `firmware/SHA256SUMS` | SHA-256 sums of the two files above. |
+| `beta/fanmenu_v2/` | **BETA**: a modified 1.31 with C470 fan delay settings in the menu, its source and its guide. Not from Geeboon. |
+| `flash_build.py` | Helper that sends the beta build (the writing tool accepts only original files). |
 
-The script installs only Geeboon's original **1.31** or **1.28**. It checks the file's SHA-256 first and refuses any other file.
+The script installs only Geeboon's original **1.31** or **1.28**, or the beta build. It checks the file's SHA-256 first and refuses any other file.
 
 | Version | SHA-256 |
 |---|---|
 | 1.31 | `e60e63c8ac591063883c2eb3dd6ec8de7eee5936072f7dcebc7914a31b1bf18f` |
 | 1.28 | `d32587afc1933f8d40611ce8b76ea0dbeda20cd246104a4bfae17553427e6b15` (not included; if you have a copy, for example from Geeboon's website, drag it into the window) |
+| fanmenu v2 (BETA) | `8aee43cd18833d0b8934fb20a1df42b5cf9ad3897ec1e52af91b61f9770266ae` |
+
+## Beta: C470 fan settings (fanmenu v2)
+
+> **⚠️ BETA. Testing has only just started.** This is an unofficial modification of Geeboon's firmware 1.31. So far it has been tested only on a computer, not yet on a station, and the temperatures of the power supply heatsinks have not been measured. Use it at your own risk.
+
+With the C470 handle, the original firmware starts the fan at full speed on every heat-up, because heating the tip takes a lot of power for a few seconds. The beta adds two rows to the Tools menu, **C470 Fan Delay** (5–15 s) and **C470 Fan Min Temp** (150–250 °C), so that the fan starts only when high power lasts longer. For safety the fan still starts at the latest after about 45 s of high power, and its temperature rules are not changed.
+
+To install it, choose **3** in the script and type `beta`. To go back, run the script again and choose **1**. Read [`beta/fanmenu_v2/README.md`](beta/fanmenu_v2/README.md) before installing: it has the details, the tests and how to go back.
 
 ## What you need
 
@@ -90,6 +103,7 @@ The writing is done by dfrysinger's [unofficial-tc22-firmware-tool](https://gith
 - 2026-12-22, HC24 with BootVER 1.02 and HardVER 3.05: 1.27 → 1.31 installed on a Mac with the writing tool's commands typed by hand ("UPDATA SUCCESS", then AppVER 1.31).
 - The script itself has been tested without a station: the firmware choice, the file checks, the check of the writing tool, and waiting for the station. Its first run with a connected station is still to be done.
 - Not tested on a TC22.
+- The beta build has not been run on a station yet (see its guide).
 
 ## Good to know
 
@@ -100,4 +114,4 @@ The writing is done by dfrysinger's [unofficial-tc22-firmware-tool](https://gith
 
 ## License
 
-The script and the documents are under the MIT license (`LICENSE`). The firmware files are Geeboon's and are not covered by it; see `NOTICE.md`.
+The script, the helper, the beta's source `fanmenu_hook.s` and the documents are under the MIT license (`LICENSE`). The firmware files, including the beta `.bin`, are based on Geeboon's firmware and are not covered by it; see `NOTICE.md`.

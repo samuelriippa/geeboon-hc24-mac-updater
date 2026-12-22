@@ -3,7 +3,8 @@ MIT License
 Copyright (c) 2026 samuelriippa
 
 This license covers the script and the documents of this repository. It does
-not cover the files in firmware/, which are Geeboon's (see NOTICE.md).
+not cover the files in firmware/, which are Geeboon's, or the Geeboon parts of
+beta/fanmenu_v2/HC24_1.31_fanmenu_v2.bin (see NOTICE.md).
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

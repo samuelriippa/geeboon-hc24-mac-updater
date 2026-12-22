@@ -1,13 +1,14 @@
 #!/bin/zsh
-# Install Geeboon's original firmware on an HC24 or TC22 soldering station
-# from a Mac.
+# Install Geeboon's original firmware (or the beta build in beta/) on an HC24
+# or TC22 soldering station from a Mac.
 #
 # Double-click this file in Finder. (The first time, macOS may refuse:
 # then right-click it, choose Open, and confirm.)
 #
 # What it does, step by step:
 #   1. Lets you pick the firmware and checks its SHA-256. Accepted: Geeboon's
-#      original 1.31 (included in this repository) and 1.28.
+#      original 1.31 (included in this repository) and 1.28, and the BETA build
+#      beta/fanmenu_v2 (asks you to type "beta" first).
 #   2. Finds dfrysinger's unofficial-tc22-firmware-tool, which does the actual
 #      writing. If it is missing, it offers to download one fixed version of it
 #      from GitHub, and checks the files it runs by their SHA-256.
@@ -18,8 +19,8 @@
 #
 # Usage from a terminal (optional):
 #   ./install_firmware.command [firmware.bin]
-# Without a file it offers a list: the original 1.31 from firmware/1.31/, or a
-# file you drag into the window.
+# Without a file it offers a list: the original 1.31 from firmware/1.31/, a
+# file you drag into the window, or the beta build.
 #
 # See README.md.
 
@@ -27,9 +28,11 @@ set -u
 
 HERE=${0:A:h}                 # folder of this script
 DEFAULT_FW=$HERE/firmware/1.31/HC24_TC22_1.31RELEASE_MAINLANG.bin
+BETA_FW=$HERE/beta/fanmenu_v2/HC24_1.31_fanmenu_v2.bin
 
 SHA_131=e60e63c8ac591063883c2eb3dd6ec8de7eee5936072f7dcebc7914a31b1bf18f
 SHA_128=d32587afc1933f8d40611ce8b76ea0dbeda20cd246104a4bfae17553427e6b15
+SHA_FANMENU2=8aee43cd18833d0b8934fb20a1df42b5cf9ad3897ec1e52af91b61f9770266ae   # BETA
 
 # dfrysinger's tool: the version that was read through and used on an HC24 (2026-12-22)
 TOOL_DIR=${HC24_TOOL_DIR:-$HERE/writing-tool}
@@ -104,10 +107,12 @@ elif [[ -f $DEFAULT_FW ]]; then
   info "Which firmware do you want to install?"
   info "  1 = Geeboon's original 1.31 (included)"
   info "  2 = another file (you drag it into this window)"
+  [[ -f $BETA_FW ]] && info "  3 = BETA: C470 fan delay settings in the menu (testing has only just started)"
   read -r "answer?Type a number and press Enter [1]: "
   case ${answer:-1} in
     1) FW=$DEFAULT_FW ;;
     2) drag_file ;;
+    3) [[ -f $BETA_FW ]] || stop "The beta file is missing: $BETA_FW"; FW=$BETA_FW ;;
     *) stop "No such choice: $answer" ;;
   esac
 else
@@ -115,13 +120,29 @@ else
 fi
 [[ -n $FW && -f $FW ]] || stop "Firmware file not found: $FW"
 
+FW_BUILD=""
 case $(sha256 "$FW") in
   $SHA_131) FW_VERSION=1.31 ;;
   $SHA_128) FW_VERSION=1.28 ;;
-  *) stop "This is not Geeboon's original 1.31 or 1.28 file (SHA-256 does not match): $FW" ;;
+  $SHA_FANMENU2) FW_VERSION=1.31; FW_BUILD="HC24_1.31_fanmenu_v2 (BETA)" ;;
+  *) stop "This is not Geeboon's original 1.31 or 1.28 file, nor the beta build of this repository (SHA-256 does not match): $FW" ;;
 esac
 info "File: ${FW:t}"
-info "Checked: Geeboon's original firmware $FW_VERSION (SHA-256 matches)."
+if [[ -n $FW_BUILD ]]; then
+  info "Checked: the beta build $FW_BUILD (SHA-256 matches)."
+  info ""
+  info "WARNING: this is a BETA. It is a modification of Geeboon's firmware 1.31,"
+  info "not made or supported by Geeboon. Testing has only just started:"
+  info "  - this version has been tested only on a computer, not yet on a station;"
+  info "  - the temperatures of the power supply heatsinks have not been measured yet."
+  info "It lets the fan start later with the C470 handle (5-15 s, at the latest after"
+  info "about 45 s of high power). The fan's temperature rules are not changed."
+  info "Read beta/fanmenu_v2/README.md first. Use it at your own risk."
+  read -r "answer?Type beta and press Enter to continue: "
+  [[ $answer == beta ]] || stop "Not continued. Nothing was written."
+else
+  info "Checked: Geeboon's original firmware $FW_VERSION (SHA-256 matches)."
+fi
 
 # ---------- 2. Python and the writing tool ----------
 
@@ -186,20 +207,30 @@ run_tool_root --read-media || stop "The check failed (see the message above). No
 # ---------- 5. install ----------
 
 step "5/5  Install"
-if [[ $FW_VERSION == 1.31 ]]; then
-  # The value only chooses where the data starts on the update disk (sector 52,
-  # the most tested layout). The installed version does not matter in update mode.
-  ARGS=(--write --installed-version 1.31 "$FW")
+if [[ -n $FW_BUILD ]]; then
+  # The beta build: the same writes as the original 1.31, sent through
+  # flash_build.py, because dfrysinger's tool accepts only original files.
+  send() { sudo "$PY" -I -B "$HERE/flash_build.py" "$TOOL_DIR" "$FW"; }
+  info "Ready to install the BETA build $FW_BUILD."
+  info "It is not Geeboon's original firmware. The About page still shows AppVER 1.31."
+  info "To go back later: run this again and choose 1 (Geeboon's original 1.31)."
 else
-  ARGS=(--write --allow-downgrade --installed-version 1.31 "$FW")
+  if [[ $FW_VERSION == 1.31 ]]; then
+    # The value only chooses where the data starts on the update disk (sector 52,
+    # the most tested layout). The installed version does not matter in update mode.
+    ARGS=(--write --installed-version 1.31 "$FW")
+  else
+    ARGS=(--write --allow-downgrade --installed-version 1.31 "$FW")
+  fi
+  send() { run_tool_root "${ARGS[@]}"; }
+  info "Ready to install Geeboon's original firmware $FW_VERSION."
 fi
-info "Ready to install Geeboon's original firmware $FW_VERSION."
 info "Your settings may be reset to their defaults."
 info "After this, do not unplug the cable until the station's display says \"UPDATA SUCCESS\"."
 read -r "answer?Type yes and press Enter to install: "
 [[ $answer == yes ]] || stop "Not installed. Nothing was written."
 
-if ! run_tool_root "${ARGS[@]}"; then
+if ! send; then
   info ""
   info "The writing stopped with an error (see above)."
   info "Look at the station's display. If it shows progress, leave the cable connected for a while."
@@ -212,6 +243,7 @@ info ""
 info "Done on the Mac side. Now look at the station's display:"
 info "  - \"UPDATA SUCCESS! PLEASE UNPLUG USB\": installed. Unplug the cable, switch the mains on,"
 info "    and check the version on the About page (AppVER $FW_VERSION)."
+[[ -n $FW_BUILD ]] && info "    The beta also shows 1.31; beta/fanmenu_v2/README.md tells how to test it."
 info "  - A counter that stops partway: leave the cable connected for a minute. If nothing"
 info "    changes, unplug, plug in again (mains switch off) and run this again."
 close_window 0
