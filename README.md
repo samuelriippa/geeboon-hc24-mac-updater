@@ -31,7 +31,7 @@ The script installs only Geeboon's original **1.31** or **1.28**. It checks the 
 | Version | SHA-256 |
 |---|---|
 | 1.31 | `e60e63c8ac591063883c2eb3dd6ec8de7eee5936072f7dcebc7914a31b1bf18f` |
-| 1.28 | `d32587afc1933f8d40611ce8b76ea0dbeda20cd246104a4bfae17553427e6b15` (not included; you can drag your own copy into the window) |
+| 1.28 | `d32587afc1933f8d40611ce8b76ea0dbeda20cd246104a4bfae17553427e6b15` (not included; if you have a copy, for example from Geeboon's website, drag it into the window) |
 
 ## What you need
 
@@ -94,7 +94,8 @@ The writing is done by dfrysinger's [unofficial-tc22-firmware-tool](https://gith
 ## Good to know
 
 - This script does not change the station's boot program (bootloader). The firmware file does not contain it.
-- Geeboon's download pages: HC24 https://geeboon.com/en/sys-pd/66.html, TC22 https://geeboon.com/en/sys-pd/63.html.
+- **Where to get firmware from Geeboon:** open Geeboon's website https://geeboon.com/en/, choose your station under **Products**, and look for the firmware on the station's own page. Direct links: HC24 https://geeboon.com/en/sys-pd/66.html, TC22 https://geeboon.com/en/sys-pd/63.html.
+  - The script accepts only the versions whose SHA-256 it knows (1.31 and 1.28, see the table above). A newer version from Geeboon is refused until the script is updated.
 
 ## License
 
