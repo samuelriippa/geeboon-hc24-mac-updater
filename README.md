@@ -95,6 +95,7 @@ The writing is done by dfrysinger's [unofficial-tc22-firmware-tool](https://gith
 
 - This script does not change the station's boot program (bootloader). The firmware file does not contain it.
 - **Where to get firmware from Geeboon:** open Geeboon's website https://geeboon.com/en/, choose your station under **Products**, and look for the firmware on the station's own page. Direct links: HC24 https://geeboon.com/en/sys-pd/66.html, TC22 https://geeboon.com/en/sys-pd/63.html.
+  - **The link named "TC22_HC24_1.32 20261110.bin" gives version 1.31.** Checked on 2026-12-22: it downloads `HC24_TC22_1.31.zip`, which is byte for byte the same package as the 1.31 in this repository. So 1.31 is the newest firmware available, and there is no 1.32 to download.
   - The script accepts only the versions whose SHA-256 it knows (1.31 and 1.28, see the table above). A newer version from Geeboon is refused until the script is updated.
 
 ## License
